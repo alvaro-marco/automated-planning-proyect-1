@@ -1,0 +1,182 @@
+\def\year{2020}\relax
+%File: formatting-instruction.tex
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage{aaai20}  % DO NOT CHANGE THIS
+\usepackage{times}  % DO NOT CHANGE THIS
+\usepackage{helvet} % DO NOT CHANGE THIS
+\usepackage{courier}  % DO NOT CHANGE THIS
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{graphicx}  % DO NOT CHANGE THIS
+\frenchspacing  % DO NOT CHANGE THIS
+\setlength{\pdfpagewidth}{8.5in}  % DO NOT CHANGE THIS
+\setlength{\pdfpageheight}{11in}  % DO NOT CHANGE THIS
+\usepackage{color}
+\usepackage[spanish]{babel} 
+%\nocopyright
+%PDF Info Is REQUIRED.
+% For /Author, add all authors within the parentheses, separated by commas. No accents or commands.
+% For /Title, add Title in Mixed Case. No accents or commands. Retain the parentheses.
+ \pdfinfo{
+/Title (Planificación Automática - Práctica 1)
+/Author (Angel Garcia Olaya, Universidad Carlos III de Madrid)
+} %Leave this	
+% /Title ()
+% Put your actual complete title (no codes, scripts, shortcuts, or LaTeX commands) within the parentheses in mixed case
+% Leave the space between \Title and the beginning parenthesis alone
+% /Author ()
+% Put your actual complete list of authors (no codes, scripts, shortcuts, or LaTeX commands) within the parentheses in mixed case. 
+% Each author should be only by a comma. If the name contains accents, remove them. If there are any LaTeX commands, 
+% remove them. 
+
+\setcounter{secnumdepth}{2} %May be changed to 1 or 2 if section numbers are desired.
+
+% The file aaai20.sty is the style file for AAAI Press 
+% proceedings, working notes, and technical reports.
+%
+\setlength\titlebox{2.5in} % If your paper contains an overfull \vbox too high warning at the beginning of the document, use this
+% command to correct it. You may not alter the value below 2.5 in
+\title{Planificación Automática - Práctica 1}
+%Your title must be in mixed case, not sentence case. 
+% That means all verbs (including short verbs like be, is, using,and go), 
+% nouns, adverbs, adjectives should be capitalized, including both words in hyphenated terms, while
+% articles, conjunctions, and prepositions are lower case unless they
+% directly follow a colon or long dash
+\author{Álvaro Marco Perez, David Ramírez Machado \\
+  Universidad Carlos III de Madrid \\
+  % All authors must be in the same font size and format. Use \Large and \textbf to achieve this result when breaking a line
+%If you have multiple authors and multiple affiliations
+% use superscripts in text and roman font to identify them. For example, Sunil Issar,\textsuperscript{\rm 2} J. Scott Penberthy\textsuperscript{\rm 3} George Ferguson,\textsuperscript{\rm 4} Hans Guesgen\textsuperscript{\rm 5}. Note that the comma should be placed BEFORE the superscript for optimum readability
+% email address must be in roman text type, not monospace or sans serif
+}
+\begin{document}
+
+\maketitle
+
+\begin{Resumen}
+Este documento contiene el análisis requerido para la primera tarea del curso de Planificación Automática del Master en Ciencia y Tecnología Informática. Contiene la descripción de dos los dominios Elevator y Transport, además de la descripción de dos problemas asociados a dichos dominios. También se explica las modificaciones que fueron necesarias hacer para la inclusión de combustible en el dominio Transport.
+\end{abstract}
+
+\section{Descripción de Elevator}
+Este dominio describe el problema de ascensores moviendo personas a diferentes plantas de un edificio.
+
+\subsection{Tipos}
+\begin{itemize}
+\item \texttt{elevator}: Tipo base que representa un ascensor.
+\item \texttt{fast-elevator}: Tipo de elevator que representa un ascensor que avanza más rápido.
+\item \texttt{slow-elevator}: Tipo de elevator que representa un ascensor que avanza más lento.
+\item \texttt{passenger}: Tipo base que representa una persona.
+\item \texttt{count}: Tipo base que se utiliza como número natural para distintos usos en los predicados.
+\end{itemize}
+
+\subsection{Predicados}
+\begin{itemize}
+\item \texttt{(passenger-at ?person - passenger ?floor - count)}: Indica en qué piso ?floor está una persona ?person.
+\item \texttt{(boarded ?person - passenger ?lift - elevator)}: Indica que una persona ?person está dentro de un ascensor ?lift.
+\item \texttt{(lift-at ?lift - elevator ?floor - count)}: Indica en qué piso ?floor está un ascensor ?lift.
+\item \texttt{(is-goal ?l - location)}: Indica que un ascensor ?lift puede llegar a un piso concreto ?floor.
+\item \texttt{(above ?floor1 - count ?floor2 - count)}: Indica que un piso ?floor1 está situado por debajo de otro piso ?floor2.
+\item \texttt{(passengers ?lift - elevator ?n - count)}: Indica el número ?count actual de personas que se encuentran en un ascensor ?lift.
+\item \texttt{(can-hold ?lift - elevator ?n - count)}: Indica el número ?count máximo de personas que puede contener un ascensor ?lift.
+\item \texttt{(next ?n1 - count ?n2 - count)}: Indica qué número ?count sucede a otro número ?count. Este predicado se utiliza para incrementar o decrementar el número de pasajeros en el ascensor. Es necesario utilizar este predicado porque PDDL no entiende el contexto del problema. Algo que nos parece intuitivo, como es contar en orden ascendente o descendente, hay que especificarlo en el dominio y en el problema.
+\end{itemize}
+
+\subsection{Acciones}
+\begin{itemize}
+\item \texttt{(:action move-up-slow)}: Acción con la que se mueve un ascensor de un piso a otro que está encima del actual y que sea alcanzable, añadiendo al coste total la cantidad determinada para los ascensores lentos, en el problema.
+\item \texttt{(:action move-down-slow)}: Acción con la que se mueve un ascensor de un piso a otro que está debajo del actual y que sea alcanzable, añadiendo al coste total la cantidad determinada para los ascensores lentos, en el problema.
+\item \texttt{(:action move-up-fast)}: Acción con la que se mueve un ascensor de un piso a otro que está encima del actual y que sea alcanzable, añadiendo al coste total la cantidad determinada para los ascensores rápidos, en el problema.
+\item \texttt{(:action move-down-fast)}: Acción con la que se mueve un ascensor de un piso a otro que está debajo del actual y que sea alcanzable, añadiendo al coste total la cantidad determinada para los ascensores rápidos, en el problema.
+\item \texttt{(:action board)}: Acción con la que se sube un pasajero a un ascensor que esté en el mismo piso que éste, y que admita más personas, incrementando así el número de pasajeros dentro del ascensor.
+\item \texttt{(:action leave)}: Acción con la que se baja un pasajero a un ascensor que esté en el mismo piso que éste, y que admita más personas, disminuyendo así el número de pasajeros dentro del ascensor.
+\end{itemize}
+
+\subsection{Descripción del problema}
+En este problema se tienen 14 pasajeros, 2 ascensores rápidos, 2 ascensores lentos y un rango de 17 números.
+
+\begin{itemize}
+\item Estado inicial:  Se suceden los números en orden natural ascendente del 0 al 16 mediante el operador next. Se define la estructura de los 17 pisos de tal manera que siguen el orden natural: el piso 1 debajo del 2, el 2 debajo del 3, y así sucesivamente. 
+El ascensor rápido fast0 se encuentra en el piso 8, con 0 pasajeros, tiene una capacidad de 4 personas, y puede llegar a los pisos 0, 4, 8, 12 y 16.
+El ascensor rápido fast1 se encuentra en el piso 12, con 0 pasajeros, tiene una capacidad de 4 personas, y puede llegar a los pisos 0, 4, 8, 12 y 16.
+El ascensor lento slow0 se encuentra en el piso 0, con 0 pasajeros, tiene una capacidad de 3 personas, y puede llegar desde los pisos 0 al 8. 
+El ascensor lento slow1 se encuentra en el piso 12, con 0 pasajeros, tiene una capacidad de 3 personas, y puede llegar desde los pisos 8 al 16.
+Se definen los pisos iniciales en donde se encuentra cada pasajero
+Se definen los costes de cada movimiento, dependiendo del ascensor utilizado y del número de pisos especificados.
+Se define un coste total inicial de 0.
+Se define la conectividad  de  cada  posición  dependiendo  del  movimiento  que  se  realice  (arriba,  abajo, izquierda  y  derecha).  Se  define  la  posición  inicial  del  jugador  y  de  las  rocas.  Finalmente  se definen las posiciones que están libres.
+\item Estado final: Los estados objetivo tienen que cumplir las indicaciones de que cada pasajero llegue al piso deseado. Se busca hacerlo minimizando el coste total.
+\end{itemize}
+
+
+\section{Descripción de Transport}
+Este dominio describe el problema de camiones transportando paquetes de una ciudad a otra.
+
+\subsection{Tipos}
+\begin{itemize}
+\item \texttt{location}: Tipo que representa una ubicación.
+\item \texttt{locatable}: Tipo que representa un objeto localizable.
+\item \texttt{vehicle}: Tipo derivado de objeto localizable que representa los vehículos.
+\item \texttt{package}: Tipo derivado de objeto localizable que representa los paquetes.
+\item \texttt{capacity-number}: Tipo base que representa capacidad.
+\end{itemize}
+
+\subsection{Predicados}
+\begin{itemize}
+\item \texttt{(road ?l1 ?l2 - location)}: Indica una conexión entre dos localizaciones ?l1 y ?l2.
+\item \texttt{(at ?x - locatable ?v - location)}: Indica que un objeto localizable ?x (vehículo o paquete) está en una localización ?v.
+\item \texttt{(in ?x - package ?v - vehicle)}: Indica que un paquete ?x está dentro de un vehículo ?v.
+\item \texttt{(capacity ?v - vehicle ?s1 - capacity-number)}: Indica la capacidad ?capacity-number que tiene un vehículo ?v.
+\item \texttt{(capacity-predecessor ?s1 ?s2 - capacity-number)}: Indica qué número ?s2 sucede a otro número ?s1.
+\end{itemize}
+
+\subsection{Acciones}
+\begin{itemize}
+\item \texttt{(:action drive)}: Acción con la que se mueve un vehículo de una ubicación a otra, siempre y cuando estas estén conectadas, añadiendo al coste total la longitud de la carretera recorrida.
+\item \texttt{(:action pick-up)}: Acción en la que se introduce un paquete en un vehículo, siempre y cuando el vehículo tenga capacidad y ambos se encuentren en la misma localización, aumentando el coste total en 1 y reduciendo la capacidad en 1.
+\item \texttt{(:action drop)}: Acción en la que se descarga un paquete en un vehículo, siempre y cuando el vehículo contenga el paquete, aumentando el coste total en 1 y la capacidad del vehículo en 1.
+\end{itemize}
+
+\subsection{Descripción del problema}
+En este problema se cuenta con una ciudad dividida en 40 ubicaciones, 4 camiones y 16 paquetes.
+
+\begin{itemize}
+\item Estado inicial: Se define un gráfico ponderado con las conexiones entre las distintas ubicaciones de la ciudad con la distancia de los trayectos contiguos. Define la posición inicial de los paquetes y los camiones. Y por último define las capacidades de los camiones.
+\item Estado final: Los estados objetivo tienen que cumplir las indicaciones de que cada paquete llegue a la localización deseada. Se busca hacerlo minimizando el coste total.
+\end{itemize}
+
+
+\section{Modificaciones de Transport}
+
+\subsection{Predicados añadidos}
+\begin{itemize}
+\item \texttt{(gas-station ?l - location)}: Este predicado indica que existe una gasolinera en la localización ?l.
+\end{itemize}
+
+\subsection{Funciones añadidas}
+\begin{itemize}
+\item \texttt{(fuel ?v - vehicle) - number}: Esta función representa la cantidad de combustible que tiene un vehículo ?v en un momento dado.
+\item \texttt{(max-fuel ?v - vehicle) - number}: Esta función representa la cantidad de combustible que tiene un vehículo ?v después de repostar.
+\end{itemize}
+
+\subsection{Acciones añadidas}
+\begin{itemize}
+\item \texttt{(:action refuel)}: Esta acción representa el repostaje de un camión ?v que está en una localización ?l. Es preciso que en la localización en la que está el camión haya una gasolinera (definido en predicado gas-station) y que el vehículo se encuentre en dicha localización. Si se cumplen las condiciones se aumenta la función de fuel del vehículo con el valor de la función max–fuel y se añade un coste arbitrario de 3 unidades al coste total.
+\end{itemize}
+
+\subsection{Acciones modificadas}
+\begin{itemize}
+\item \texttt{(:action drive)}: Se añadió la precondición de que el combustible actual del vehículo tiene que ser mayor o igual al coste del trayecto a realizar. Se añadió el efecto de que al terminar el trayecto el combustible del vehículo se decrementa en una cantidad igual a la distancia recorrida.
+\end{itemize}
+
+\subsection{Modificaciones del estado inicial del problema}
+Se han añadido valores iniciales de las nuevas funciones y predicados definidos en el primer apartado.
+\begin{itemize}
+\item \texttt{(= (max-fuel truck-1) 40)} → Asignar valores de repostaje a cada camión.
+\item \texttt{(= (fuel truck-1) 40)} → Asignar valores de combustible inicial a cada camión.
+\item \texttt{(gas-station city-loc-9)} →  Añadir las gasolineras en las localizaciones.
+\end{itemize}
+
+\end{document}
+
